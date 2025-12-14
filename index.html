@@ -3,126 +3,124 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mesh Feed</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas P2P Sync</title>
     <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
 
     <style>
         body {
-            background: #111;
-            color: white;
-            font-family: -apple-system, sans-serif;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 15px;
-            padding-bottom: 80px;
+            background: #000;
+            color: #fff;
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
         }
 
-        .input-area {
-            background: #1a1a1a;
-            padding: 15px;
-            border-radius: 12px;
-            border: 1px solid #333;
+        /* Input Area */
+        .input-box {
+            background: #222;
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
             margin-bottom: 20px;
+            text-align: left;
+            border: 1px solid #444;
         }
 
         textarea {
-            width: 100%;
-            box-sizing: border-box;
-            background: #333;
+            width: 300px;
+            height: 80px;
+            background: #111;
             color: white;
-            border: 1px solid #444;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
+            border: 1px solid #555;
+            padding: 10px;
+            border-radius: 5px;
+            display: block;
+            margin-bottom: 10px;
             resize: none;
         }
 
-        button {
-            background: #007aff;
-            color: white;
-            border: none;
-            padding: 14px;
-            width: 100%;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 10px;
-            font-size: 16px;
-        }
-
-        .post {
-            background: #222;
-            border: 1px solid #333;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 20px;
-            animation: popIn 0.3s ease-out;
-        }
-
-        .media-container {
-            width: 100%;
-            margin-top: 10px;
-            border-radius: 6px;
-            overflow: hidden;
-            background: #000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        img {
-            width: 100%;
-            max-height: 500px;
-            object-fit: contain;
-            display: block;
-        }
-
-        /* New Status Bar Styles */
-        #status-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            font-size: 0.8em;
-            color: #888;
-        }
-
-        .dot {
-            height: 10px;
-            width: 10px;
-            background-color: #bbb;
+        /* Connection Status Dot */
+        #status {
+            width: 15px;
+            height: 15px;
+            background: red;
             border-radius: 50%;
             display: inline-block;
-            margin-right: 5px;
+            margin-right: 10px;
+            box-shadow: 0 0 10px red;
         }
 
-        .dot.red {
-            background-color: #ff4444;
-            box-shadow: 0 0 8px #ff4444;
+        .online {
+            background: #0f0 !important;
+            box-shadow: 0 0 10px #0f0 !important;
         }
 
-        .dot.green {
-            background-color: #00C851;
-            box-shadow: 0 0 8px #00C851;
+        .upload-btn {
+            border: 2px solid #fff;
+            color: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #007aff;
+            font-weight: bold;
+            border-radius: 5px;
+            width: 100%;
         }
 
-        #empty-msg {
-            text-align: center;
-            color: #555;
-            margin-top: 50px;
-            display: none;
+        .upload-btn:disabled {
+            background: #444;
+            border-color: #555;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        #feed {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .card {
+            width: 300px;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+            padding-bottom: 10px;
+            text-align: left;
+            animation: popIn 0.3s ease;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #222;
+            margin-bottom: 10px;
+        }
+
+        .text-content {
+            padding: 10px;
+            font-size: 1.1em;
+            color: #eee;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .meta {
+            padding: 0 10px;
+            color: #777;
+            font-size: 0.7rem;
         }
 
         @keyframes popIn {
             from {
-                transform: scale(0.95);
-                opacity: 0;
+                transform: scale(0.9) opacity(0);
             }
 
             to {
-                transform: scale(1);
-                opacity: 1;
+                transform: scale(1) opacity(1);
             }
         }
     </style>
@@ -130,204 +128,139 @@
 
 <body>
 
-    <h2 style="text-align:center; margin-bottom: 5px;">🔒 Mesh Feed</h2>
+    <h1>
+        <div id="status" title="Status"></div> P2P Feed
+    </h1>
 
-    <div id="status-container">
-        <div><span id="dot" class="dot red"></span> <span id="status-text">Connecting...</span></div>
-        <div id="peer-count">0 Peers</div>
-    </div>
+    <div class="input-box">
+        <textarea id="msgInput" placeholder="Write something..."></textarea>
 
-    <div class="input-area">
-        <textarea id="msg" rows="3" placeholder="Write something..."></textarea>
-        <input type="file" id="file" accept="image/*" style="margin-top: 10px;">
-        <button id="post-btn" onclick="handlePost()">Post</button>
+        <label style="font-size: 0.9em; color: #aaa; display: block; margin-bottom: 5px;">
+            Optional: Attach Image
+            <input type="file" id="fileInput" accept="image/*" style="margin-left: 10px;">
+        </label>
+
+        <button id="postBtn" class="upload-btn" onclick="handlePost()">Post</button>
     </div>
 
     <div id="feed"></div>
-    <div id="empty-msg">No posts yet.<br>Be the first to post!</div>
 
     <script>
-        // =========================================================
-        // 1. CONFIGURATION
-        // =========================================================
-        const PEERS = [
-            'https://my-mesh-node.onrender.com/gun' // ⚠️ CHECK THIS URL!
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+        const peers = [
+            // ⚠️ REPLACE WITH YOUR LAPTOP IP
+            'https://superrely.onrender.com/gun'
         ];
 
-        // =========================================================
-        // 2. INIT
-        // =========================================================
-        async function initApp() {
-            console.log("🔗 Connecting to:", PEERS);
+        const gun = Gun({ peers: peers });
+        const app = gun.get('canvas-feed-v2'); // Changed v1 to v2 for fresh start
 
-            // Force browser to retry connection aggressively
-            window.Gun.on('opt', function (ctx) {
-                if (ctx.once) return;
-                ctx.on('in', function (msg) {
-                    if (msg.put || msg.get) updateStatus(true); // If we get data, we are connected
-                    this.to.next(msg);
-                });
-            });
+        // Connection Check
+        setInterval(() => {
+            const peerCount = Object.keys(gun._.opt.peers).length;
+            const dot = document.getElementById('status');
+            if (peerCount > 0) dot.className = 'online';
+        }, 2000);
 
-            window.gun = Gun({
-                peers: PEERS,
-                localStorage: CSSFontFeatureValuesRule,
-                radisk: true,
-                retry: 2000 // Retry every 2 seconds
-            });
-
-            setInterval(() => {
-                const peerCount = Object.keys(gun._.opt.peers).length;
-                document.getElementById('peer-count').innerText = `${peerCount} Peers`;
-            }, 1000);
-
-            loadFeed();
-
-            // Check connection after 5 seconds
-            setTimeout(() => {
-                const dot = document.getElementById('dot');
-                if (dot.classList.contains('red')) {
-                    document.getElementById('status-text').innerText = "Waking up server (Wait 60s)...";
-                }
-            }, 5000);
-        }
-
-        function updateStatus(isConnected) {
-            const dot = document.getElementById('dot');
-            const text = document.getElementById('status-text');
-            if (isConnected) {
-                dot.className = "dot green";
-                text.innerText = "Online & Synced";
-            }
-        }
-
-        initApp();
-
-        // =========================================================
-        // 3. POSTING
-        // =========================================================
+        // ==========================================
+        // 2. POST LOGIC (TEXT + IMAGE)
+        // ==========================================
         async function handlePost() {
-            const textInput = document.querySelector('textarea');
-            const fileInput = document.querySelector('input');
-            const btn = document.getElementById('post-btn');
+            const textInput = document.getElementById('msgInput');
+            const fileInput = document.getElementById('fileInput');
+            const btn = document.getElementById('postBtn');
 
             const text = textInput.value.trim();
             const file = fileInput.files[0];
 
+            // Validate: Must have Text OR File
             if (!text && !file) return;
 
             btn.disabled = true;
             btn.innerText = "Posting...";
 
-            let imageBase64 = null;
-            if (file) imageBase64 = await compressImage(file);
+            let base64Data = null;
 
-            const timestamp = Date.now();
-            const payload = { timestamp };
-            if (text) payload.text = text;
-            if (imageBase64) payload.image = imageBase64;
+            // If file exists, convert to Base64
+            if (file) {
+                base64Data = await new Promise(resolve => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.readAsDataURL(file);
+                });
+            }
 
-            const postId = 'post_' + timestamp + '_' + Math.random().toString(36).substr(2, 5);
-
-            // A. Show it NOW (Optimistic)
-            renderPost(payload, postId);
-
-            // B. Save & Sync
-            gun.get('posts').get(postId).put(payload, (ack) => {
-                if (ack.err) console.error("❌ Save Failed:", ack.err);
-                else {
-                    console.log("✅ Server Acknowledged!");
-                    updateStatus(true); // Green light on save
-                }
+            // Save to Gun
+            app.set({
+                text: text,
+                image: base64Data,
+                timestamp: Date.now()
             });
 
-            gun.get('public-index').get(postId).put({ postId, timestamp });
-
+            // Reset UI
             textInput.value = "";
             fileInput.value = "";
             btn.disabled = false;
             btn.innerText = "Post";
         }
 
-        // =========================================================
-        // 4. FEED LOADING
-        // =========================================================
-        const seenIds = new Set();
-        let foundAny = false;
+        // ==========================================
+        // 3. RENDER LOGIC
+        // ==========================================
+        app.map().on((post, id) => {
+            if (!post) return;
+            if (document.getElementById(id)) return; // Prevent duplicates
 
-        function loadFeed() {
-            gun.get('public-index').get({ '.': { '-': 1 }, '%': 200 }).map().on((meta, id) => {
-                if (!meta || !meta.postId || seenIds.has(meta.postId)) return;
-
-                seenIds.add(meta.postId);
-                foundAny = true;
-                document.getElementById('empty-msg').style.display = 'none'; // Hide "No posts"
-
-                gun.get('posts').get(meta.postId).once((data) => {
-                    if (data) {
-                        renderPost(data, meta.postId);
-                        updateStatus(true); // Green light on read
-                    }
-                });
-            });
-
-            // Show "No Posts" if nothing found after 2 seconds
-            setTimeout(() => {
-                if (!foundAny && document.getElementById('feed').children.length === 0) {
-                    document.getElementById('empty-msg').style.display = 'block';
-                }
-            }, 2000);
-        }
-
-        function renderPost(data, id) {
-            if (document.getElementById(id)) return;
-
+            // Create Card
             const div = document.createElement('div');
-            div.className = 'post';
+            div.className = 'card';
             div.id = id;
 
-            let contentHtml = '';
-            if (data.text) contentHtml += `<div style="font-size: 1.1em; margin-bottom: 8px;">${escapeHtml(data.text)}</div>`;
-            if (data.image) contentHtml += `<div class="media-container"><img src="${data.image}" loading="lazy"></div>`;
+            // HTML Structure
+            let htmlContent = '';
 
-            div.innerHTML = `
-                ${contentHtml}
-                <div style="font-size:0.7em; color:#666; margin-top:8px">
-                    ${new Date(data.timestamp).toLocaleTimeString()}
-                </div>
-            `;
+            // A. If Image exists, add Canvas placeholder
+            if (post.image) {
+                htmlContent += `<canvas id="canvas-${id}"></canvas>`;
+            }
 
+            // B. If Text exists, add Text
+            if (post.text) {
+                htmlContent += `<div class="text-content">${escapeHtml(post.text)}</div>`;
+            }
+
+            htmlContent += `<div class="meta">${new Date(post.timestamp).toLocaleTimeString()}</div>`;
+            div.innerHTML = htmlContent;
+
+            // Add to top of feed
             const feed = document.getElementById('feed');
-            feed.prepend(div);
+            feed.insertBefore(div, feed.firstChild);
 
-            // If we render a post, we are definitely online
-            document.getElementById('empty-msg').style.display = 'none';
-        }
+            // C. Draw Image (The "Memory Safe" way)
+            if (post.image) {
+                const canvas = document.getElementById(`canvas-${id}`);
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
 
-        // Utils
+                img.src = post.image;
+                img.onload = function () {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+
+                    // 🧹 Cleanup Memory
+                    img.src = "";
+                    post.image = null;
+                };
+            }
+        });
+
+        // Security: Prevent HTML injection
         function escapeHtml(text) {
-            if (!text) return text;
-            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-
-        function compressImage(file) {
-            return new Promise(resolve => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.src = e.target.result;
-                    img.onload = () => {
-                        const c = document.createElement('canvas');
-                        const maxW = 800;
-                        const scale = maxW / img.width;
-                        c.width = maxW; c.height = img.height * scale;
-                        const ctx = c.getContext('2d');
-                        ctx.drawImage(img, 0, 0, c.width, c.height);
-                        resolve(c.toDataURL('image/webp', 0.7));
-                    }
-                }
-            });
+            if (!text) return "";
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         }
     </script>
 </body>
